@@ -1,0 +1,1604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Diamond Cash Pro 💎</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    
+    <script src='//libtl.com/sdk.js' data-zone='10318648' data-sdk='show_10318648'></script>
+
+
+    <style>
+        /* 🟢 Web to App Optimization: Ensures full screen, fast loading, no external dependencies (all in one file) */
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #0d1117; 
+            color: #c9d1d9; 
+            touch-action: pan-x pan-y;
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            height: 100vh;
+            overflow: hidden; 
+        }
+        .header-bg {
+            background-color: #161b22;
+        }
+        .card-bg {
+            background-color: #161b22;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+        }
+        .main-page {
+            display: none;
+            padding-bottom: 80px;
+            height: 100%; 
+            overflow-y: auto; 
+            -webkit-overflow-scrolling: touch;
+        }
+        .main-page.active {
+            display: block;
+        }
+        .input-field {
+            background-color: #0d1117;
+            border: 1px solid #30363d;
+            padding: 10px;
+            border-radius: 6px;
+            color: #c9d1d9;
+        }
+        .button-primary {
+            background-color: #238636;
+            color: white;
+            padding: 12px;
+            border-radius: 6px;
+            font-weight: 600;
+            transition: background-color 0.2s;
+        }
+        .button-primary:hover {
+            background-color: #2ea043;
+        }
+        .button-primary:disabled {
+            background-color: #30363d;
+            color: #777;
+            cursor: not-allowed;
+        }
+        .nav-link.active {
+            color: #58a6ff;
+        }
+        .auth-section-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .task-card-mini {
+            background-color: #161b22;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+            border: 1px solid #30363d;
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+        .button-mini {
+            background-color: #238636;
+            color: white;
+            padding: 4px 8px;
+            font-size: 0.75rem;
+            border-radius: 4px;
+            font-weight: 600;
+            width: 100%;
+        }
+        .button-mini:disabled {
+            background-color: #30363d;
+            color: #777;
+            cursor: not-allowed;
+        }
+        #app-container {
+             height: 100vh; 
+             display: flex;
+             flex-direction: column;
+        }
+        main {
+            flex-grow: 1;
+            overflow-y: scroll; 
+            padding: 0 1rem;
+        }
+        /* Quiz Option Styling */
+        .quiz-option {
+            background-color: #1f2a37;
+            padding: 10px;
+            border-radius: 6px;
+            text-align: center;
+            cursor: pointer;
+            transition: background-color 0.1s, border 0.1s;
+            border: 2px solid transparent;
+        }
+        .quiz-option:hover {
+            background-color: #2c3e50;
+        }
+        .quiz-option.selected {
+            border-color: #58a6ff;
+        }
+        .quiz-option.correct {
+            background-color: #238636; /* Green for correct answer */
+            border-color: #2ea043;
+            color: white;
+            font-weight: bold;
+        }
+        .quiz-option.incorrect {
+            background-color: #9a1a22; /* Red for incorrect selected answer */
+            border-color: #bd2c00;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loader" class="fixed inset-0 bg-black bg-opacity-75 z-50 flex items-center justify-center hidden">
+        <div class="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-blue-500"></div>
+    </div>
+
+    <div id="custom-alert" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center hidden">
+        <div class="bg-gray-800 p-6 rounded-lg shadow-xl w-80 text-center">
+            <h3 class="text-lg font-semibold text-blue-400 mb-4">Notification! 🔔</h3>
+            <p id="alert-message" class="text-sm text-gray-300 mb-6"></p>
+            <button id="alert-ok-btn" class="button-primary w-full">OK</button>
+        </div>
+    </div>
+
+    <section id="auth-section" class="auth-section-wrapper hidden">
+        <div class="max-w-md w-full">
+            <h1 class="text-3xl font-bold text-center text-blue-400 mb-8">Diamond Cash Pro 💎</h1>
+            
+            <div id="login-view" class="card-bg p-6 space-y-4">
+                <h2 class="text-xl font-semibold text-white mb-4">Login to Account 🔑</h2>
+                <input type="email" id="login-email" placeholder="Email" class="input-field w-full">
+                <input type="password" id="login-password" placeholder="Password" class="input-field w-full">
+                <button id="login-btn" class="button-primary w-full">Login (Placeholder)</button>
+                <p class="text-center text-sm text-gray-400">
+                    Don't have an account? 
+                    <a href="#" id="show-signup" class="text-blue-400 font-medium">Sign Up ✨</a>
+                </p>
+            </div>
+
+            <div id="signup-view" class="card-bg p-6 space-y-4 hidden">
+                <h2 class="text-xl font-semibold text-white mb-4">Create New Account 🚀</h2>
+                <input type="text" id="signup-name" placeholder="Full Name" class="input-field w-full">
+                <input type="email" id="signup-email" placeholder="Email" class="input-field w-full">
+                <input type="password" id="signup-password" placeholder="Password (Min 6 chars)" class="input-field w-full">
+                <input type="text" id="signup-referral" placeholder="Referral Code (Optional)" class="input-field w-full">
+                <button id="signup-btn" class="button-primary w-full">Sign Up & Get Bonus! 🎁 (Placeholder)</button>
+                <p class="text-center text-sm text-gray-400">
+                    Already have an account? 
+                    <a href="#" id="show-login" class="text-blue-400 font-medium">Login 🔑</a>
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <div id="app-container" class="hidden flex flex-col min-h-screen">
+        
+        <header class="header-bg p-4 sticky top-0 z-10 shadow-lg">
+            <div class="flex justify-between items-center max-w-4xl mx-auto">
+                <h2 class="text-xl font-bold text-white">Diamond Cash Pro 💎</h2>
+                <div class="flex items-center space-x-2 text-sm">
+                    <span class="text-yellow-400 font-bold" id="coin-balance">0</span>
+                    <i data-lucide="gem" class="w-4 h-4 text-yellow-400"></i>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-grow max-w-4xl mx-auto w-full">
+            
+            <section id="home-page" class="main-page active space-y-6 pt-6 px-4">
+                <div class="max-w-md w-full mx-auto">
+                    <h2 class="text-2xl font-bold text-white mb-4">Welcome, <span id="profile-name">User</span>! 👋</h2>
+                    
+                    <div class="card-bg p-5 grid grid-cols-3 gap-3 text-center mb-6 border border-blue-600">
+                        <div>
+                            <p class="text-xl font-bold text-yellow-400" id="coin-balance-card">0</p>
+                            <p class="text-xs text-gray-400">Coins 💰</p>
+                        </div>
+                        <div>
+                            <p class="text-xl font-bold text-green-400">$<span id="usd-balance">0.000</span></p>
+                            <p class="text-xs text-gray-400">USD 💵</p>
+                        </div>
+                        <div>
+                            <p class="text-xl font-bold text-blue-400">৳<span id="local-balance">0.00</span></p>
+                            <p class="text-xs text-gray-400">BDT 🇧🇩</p>
+                        </div>
+                    </div>
+
+                    <div class="card-bg p-5 space-y-3 mb-6">
+                        <div class="flex justify-between items-center">
+                            <h3 class="text-lg font-semibold">Daily Check-in 📅</h3>
+                            <p class="text-sm text-gray-400">Streak: Day <span id="checkin-day">0</span></p>
+                        </div>
+                        <button id="checkin-btn" class="button-primary w-full" disabled>Loading Cooldown... ⏰</button>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="card-bg p-4 text-center cursor-pointer hover:bg-gray-700 transition" data-page="tasks-page">
+                            <i data-lucide="list-checks" class="w-6 h-6 mx-auto text-green-400"></i>
+                            <p class="text-sm mt-2">Daily Tasks ✅</p>
+                        </div>
+                        <div class="card-bg p-4 text-center cursor-pointer hover:bg-gray-700 transition" data-page="wallet-page">
+                            <i data-lucide="wallet" class="w-6 h-6 mx-auto text-yellow-400"></i>
+                            <p class="text-sm mt-2">Withdraw Cash 💸</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tasks-page" class="main-page space-y-6 px-4">
+                <h2 class="text-2xl font-bold text-white">Daily Tasks & Offers 🚀</h2>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    
+                    <div class="task-card-mini" data-task-id="spin-btn">
+                        <i data-lucide="loader-2" class="w-6 h-6 mx-auto text-blue-400"></i>
+                        <p class="text-xs mt-1 font-semibold">Spin</p>
+                        <button id="spin-btn" class="button-mini mt-1" disabled>Spin</button>
+                    </div>
+
+                    <div class="task-card-mini" data-task-id="start-captcha-btn">
+                        <i data-lucide="type" class="w-6 h-6 mx-auto text-purple-400"></i>
+                        <p class="text-xs mt-1 font-semibold">Captcha</p>
+                        <button id="start-captcha-btn" class="button-mini mt-1">Start</button>
+                    </div>
+                    
+                    <div class="task-card-mini" data-task-id="start-quiz-btn">
+                        <i data-lucide="brain-circuit" class="w-6 h-6 mx-auto text-green-400"></i>
+                        <p class="text-xs mt-1 font-semibold">Quiz</p>
+                        <button id="start-quiz-btn" class="button-mini mt-1">Start</button>
+                    </div>
+
+                    <div class="task-card-mini" data-task-id="watch-short-ad-btn">
+                        <i data-lucide="monitor-play" class="w-6 h-6 mx-auto text-yellow-400"></i>
+                        <p class="text-xs mt-1 font-semibold">Short Ad</p>
+                        <button id="watch-short-ad-btn" class="button-mini mt-1">Watch</button>
+                    </div>
+                    
+                    <div class="task-card-mini" data-task-id="add-chak-btn">
+                        <i data-lucide="clock" class="w-6 h-6 mx-auto text-indigo-400"></i>
+                        <p class="text-xs mt-1 font-semibold">Add Chak</p>
+                        <button id="add-chak-btn" class="button-mini mt-1" disabled>Watch</button>
+                    </div>
+                    
+                    <div class="task-card-mini" data-task-id="luckyBoxButton">
+                        <i data-lucide="gift" class="w-6 h-6 mx-auto text-pink-400"></i>
+                        <p class="text-xs mt-1 font-semibold">Lucky Box</p>
+                        <button id="luckyBoxButton" class="button-mini mt-1" disabled>Open</button>
+                    </div>
+
+                    <div class="task-card-mini" data-task-id="app-ad-btn">
+                        <i data-lucide="smartphone" class="w-6 h-6 mx-auto text-teal-400"></i>
+                        <p class="text-xs mt-1 font-semibold">App Offer</p>
+                        <button id="app-ad-btn" class="button-mini mt-1">Install</button>
+                    </div>
+
+                </div>
+                
+                <div id="captcha-interface-wrapper" class="card-bg p-4 space-y-4 hidden">
+                    <p class="text-sm font-semibold text-white">Complete Captcha ✍️</p>
+                    <p class="text-xs text-gray-400">Remaining: <span id="captcha-left-count-display">0</span> | **$0.03/task**</p>
+                    <div class="bg-gray-700 p-4 rounded-md text-center">
+                        <span id="captcha-display" class="text-green-300 text-3xl font-bold tracking-widest"></span>
+                    </div>
+                    <input type="text" id="captcha-input" placeholder="Enter Captcha Code" class="input-field w-full text-center" inputmode="text">
+                    <p id="captcha-timer" class="text-sm text-red-400 text-center">Time left: 16s</p>
+                    <p id="captcha-mistake-counter" class="text-xs text-yellow-400 text-center">Incorrect Attempts: 0/2 (No deduction yet)</p>
+                    <button id="captcha-submit-btn" class="button-primary w-full">Verify & Earn</button>
+                </div>
+                
+                <div id="quiz-interface-wrapper" class="card-bg p-4 space-y-4 hidden">
+                    <p class="text-sm font-semibold text-white">Answer Quiz (International) 🧠</p>
+                    <p class="text-xs text-gray-400">Remaining: <span id="quiz-left-count-display">0</span> | $0.04/task</p>
+                    <p id="quiz-question" class="text-white font-medium p-3 bg-gray-700 rounded-md"></p>
+                    <div id="quiz-options-container" class="grid grid-cols-2 gap-3">
+                        </div>
+                    <p id="quiz-mistake-counter" class="text-xs text-yellow-400 text-center">Incorrect Attempts: 0/2 (No deduction yet)</p>
+                    <button id="quiz-submit-btn" class="button-primary w-full" disabled>Submit Answer</button>
+                </div>
+                
+                <div id="math-quiz-interface-wrapper" class="card-bg p-4 space-y-4 hidden">
+                    <p class="text-sm font-semibold text-white">Math Quiz PRO (Hard) 💡</p>
+                    <p class="text-xs text-gray-400">Question 1/35 | $0.04/task</p>
+                    <p id="math-quiz-question" class="text-white font-bold text-xl text-center p-4 bg-gray-700 rounded-md"></p>
+                    <div id="math-quiz-options-container" class="grid grid-cols-2 gap-3">
+                        </div>
+                    <p id="math-quiz-cooldown-timer" class="text-sm text-red-400 text-center"></p>
+                    <button id="math-quiz-submit-btn" class="button-primary w-full" disabled>Submit Answer</button>
+                </div>
+
+            </section>
+
+            <section id="wallet-page" class="main-page space-y-6 px-4">
+                 <h2 class="text-2xl font-bold text-white">Wallet & Withdrawal 💸</h2>
+                
+                <div class="card-bg p-5 text-center border border-yellow-500">
+                    <p class="text-4xl font-extrabold text-yellow-400" id="wallet-coin-balance">0</p>
+                    <p class="text-sm text-gray-400">Total Coins 🌟</p>
+                </div>
+
+                <div class="card-bg p-5 space-y-4">
+                    <h3 class="text-lg font-semibold text-white">Request Withdrawal 🏦</h3>
+                    <p class="text-xs text-red-400">Minimum Withdrawal: <span id="min-withdrawal-info">0</span> Coins</p>
+                    <p class="text-xs text-gray-400" id="coin-value-info"></p>
+                    
+                    <p class="text-sm font-bold text-red-500">
+                        🚨 Must have <span id="required-referrals">20</span> successful referrals to withdraw! (Current: <span id="current-referrals">0</span>)
+                    </p>
+
+                    <select id="withdrawal-method" class="input-field w-full">
+                        <option value="">Select Method</option>
+                        <option value="Bkash">Bkash</option>
+                        <option value="Nagad">Nagad</option>
+                        <option value="Rocket">Rocket</option>
+                        <option value="Crypto">Crypto (USDT)</option>
+                    </select>
+                    
+                    <input type="number" id="withdrawal-amount" placeholder="Coins to Withdraw" class="input-field w-full">
+                    <input type="text" id="withdrawal-account" placeholder="Your Account Number/Address" class="input-field w-full">
+                    <button id="withdraw-btn" class="button-primary w-full">Withdraw Now 🚀</button>
+                </div>
+
+                <div class="card-bg p-5">
+                    <h3 class="text-lg font-semibold text-white mb-3">Withdrawal History (Last 10) 📜</h3>
+                    <div id="withdrawal-history-list" class="space-y-2 text-sm">
+                        <p class="text-gray-400 text-center">Loading...</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="profile-page" class="main-page space-y-6 px-4">
+                <h2 class="text-2xl font-bold text-white">My Profile & Referral 👥</h2>
+
+                <div class="card-bg p-5 space-y-3 border border-yellow-500">
+                    <h3 class="text-lg font-semibold text-white mb-2">Account Balance 💰</h3>
+                    <p class="text-lg font-bold text-yellow-400">
+                        <i data-lucide="gem" class="w-5 h-5 inline-block mr-2"></i> 
+                        Total Coins: <span id="profile-coin-balance-display">0</span>
+                    </p>
+                    <p class="text-lg font-bold text-green-400">
+                        <i data-lucide="dollar-sign" class="w-5 h-5 inline-block mr-2"></i> 
+                        Estimated USD: $<span id="profile-usd-balance-display">0.000</span>
+                    </p>
+                </div>
+
+                <div class="card-bg p-5 space-y-3">
+                    <h3 class="text-lg font-semibold text-white mb-2">Account Details 👤</h3>
+                    <p class="text-sm"><span class="font-medium text-gray-400">Name:</span> <span id="profile-name-full">User Name</span></p>
+                    <p class="text-sm"><span class="font-medium text-gray-400">Email:</span> <span id="profile-email">email@example.com</span></p>
+                    <p class="text-sm font-bold text-blue-400"><span class="font-medium text-gray-400">Successful Referrals:</span> <span id="total-referrals">0</span> 👥</p>
+                </div>
+
+                <div class="card-bg p-5 space-y-4 border border-blue-500">
+                    <h3 class="text-lg font-semibold text-white">Refer & Earn Big! 🔗</h3>
+                    <p class="text-sm text-gray-300">Share your code and earn 10% commission on your friend's earnings! 📈</p>
+                    
+                    <div class="flex items-center space-x-2">
+                        <input type="text" id="referral-code" class="input-field flex-grow text-center font-bold" readonly value="LOADING">
+                        <button id="copy-code-btn" class="button-primary p-2">
+                            <i data-lucide="copy" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <p class="text-xs text-gray-400">Use this code when your friend signs up. 🤝</p>
+                </div>
+                
+                <button id="logout-btn" class="w-full bg-red-600 hover:bg-red-700 text-white p-3 rounded-md font-semibold mt-6">
+                    Logout 🚪
+                </button>
+            </section>
+
+        </main>
+        
+        <nav class="header-bg sticky bottom-0 z-10 shadow-inner">
+            <div class="flex justify-around max-w-4xl mx-auto p-3">
+                <a href="#" class="nav-link flex flex-col items-center p-1 text-gray-400" data-page="home-page">
+                    <i data-lucide="home" class="w-5 h-5"></i>
+                    <span class="text-xs mt-1">Home</span>
+                </a>
+                <a href="#" class="nav-link flex flex-col items-center p-1 text-gray-400" data-page="tasks-page">
+                    <i data-lucide="list-checks" class="w-5 h-5"></i>
+                    <span class="text-xs mt-1">Tasks</span>
+                </a>
+                <a href="#" class="nav-link flex flex-col items-center p-1 text-gray-400" data-page="wallet-page">
+                    <i data-lucide="wallet" class="w-5 h-5"></i>
+                    <span class="text-xs mt-1">Wallet</span>
+                </a>
+                <a href="#" class="nav-link flex flex-col items-center p-1 text-gray-400" data-page="profile-page">
+                    <i data-lucide="user" class="w-5 h-5"></i>
+                    <span class="text-xs mt-1">Profile</span>
+                </a>
+            </div>
+        </nav>
+    </div>
+
+    <script>
+        // ************************************************************
+        // *** 5.1 FIREBASE CONFIGURATION & CONSTANTS ***
+        // ************************************************************
+
+        const firebaseConfig = {
+            // 🚨🚨🚨 NOTE: REPLACE THIS WITH YOUR REAL FIREBASE API KEY 🚨🚨🚨
+            apiKey: "AIzaSyAmI1ZZZBsMhHTTS6-EY61Sgr8ArW48NNQ", 
+            authDomain: "earn-bot-9fdcd.firebaseapp.com",
+            databaseURL: "https://earn-bot-9fdcd-default-rtdb.firebaseio.com",
+            projectId: "earn-bot-9fdcd",
+            storageBucket: "earn-bot-9fdcd.appspot.com",
+            messagingSenderId: "14644553200",
+            appId: "1:14644553200:web:eaf635bbd43a68bafce935"
+        };
+
+        const app = firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+        const rtdb = firebase.database(); 
+
+        let currentUser = null;
+        
+        // Conversion Constants
+        const BDT_PER_COIN = 0.035; 
+        const BDT_TO_USD_RATE = 1 / 110; 
+        const COINS_PER_USD = 3145; 
+
+        // Withdrawal Constants
+        const MIN_WITHDRAWAL_COINS = 30000; 
+        const REQUIRED_REFERRALS_FOR_WITHDRAWAL = 20;
+
+        // Cooldown Durations (in milliseconds)
+        const CHECK_IN_COOLDOWN = 24 * 60 * 60 * 1000; 
+        const SPIN_COOLDOWN = 3 * 60 * 1000;         
+        const LUCKY_BOX_COOLDOWN = 9 * 60 * 1000;    
+        const ADD_CHAK_COOLDOWN = 10 * 60 * 1000;    
+        const QUIZ_COOLDOWN = 6 * 1000;             
+        
+        // Reward Ranges and Limits
+        const REWARD_CHECK_IN_BASE = 0.02; 
+        const REWARD_CHECK_IN_INCREMENT = 0.01; 
+        const REWARD_SPIN_MIN = 0.050;
+        const REWARD_SPIN_MAX = 0.100;
+        const REWARD_LUCKY_BOX_MIN = 0.040;
+        const REWARD_LUCKY_BOX_MAX = 0.070;
+        const REWARD_QUIZ_FIXED = 0.040; 
+        const REWARD_CAPTCHA = 0.030; 
+        const REWARD_SHORT_AD = 0.020; 
+        const REWARD_ADD_CHAK = 0.060; 
+        const REWARD_APP_AD = 0.090; 
+        
+        // Other Limits
+        const DAILY_SHORT_AD_LIMIT = 30; 
+        const DAILY_ADD_CHAK_LIMIT = 5; 
+        const DAILY_APP_AD_LIMIT = 5; 
+        const DAILY_LUCKY_BOX_LIMIT = 10; 
+        const DAILY_QUIZ_LIMIT = 25; 
+        const DAILY_CAPTCHA_LIMIT = 30; 
+        const CAPTCHA_TIME_LIMIT = 16; 
+        
+        // Global state variables
+        let dailyQuizCount = 0; 
+        let dailyCaptchaCount = 0; 
+        let dailySpinCount = 0;
+        let dailyShortAdsCount = 0;
+        let dailyAddChakCount = 0;
+        let dailyAppAdsCount = 0;
+        let captchaTimer = null; 
+        let currentQuizIndex = 0; 
+        let cooldownInterval = null; 
+        let userSnapshotData = null; 
+        let currentCorrectCaptcha = ''; 
+        let quizMistakes = 0; 
+        let captchaMistakes = 0; 
+        let isCaptchaSessionActive = false;
+
+
+        // ************************************************************
+        // *** 5.2 UTILITY & PAGE NAVIGATION FUNCTIONS ***
+        // ************************************************************
+        
+        function showLoader() { document.getElementById('loader').classList.remove('hidden'); }
+        function hideLoader() { document.getElementById('loader').classList.add('hidden'); }
+
+        const alertEl = document.getElementById('custom-alert');
+        const alertMsgEl = document.getElementById('alert-message');
+        if(document.getElementById('alert-ok-btn')) {
+             document.getElementById('alert-ok-btn').onclick = () => alertEl.classList.add('hidden');
+        }
+
+        function showCustomAlert(message) {
+            alertMsgEl.textContent = message;
+            alertEl.classList.remove('hidden');
+        }
+
+        function hideAllTaskWrappers() {
+             const wrappers = ['math-quiz-interface-wrapper', 'captcha-interface-wrapper', 'quiz-interface-wrapper'];
+             wrappers.forEach(id => {
+                 const el = document.getElementById(id);
+                 if(el) el.classList.add('hidden');
+             });
+        }
+        
+        function stopCaptchaTimerAndReset(shouldResetButton = true) {
+             const captchaWrapper = document.getElementById('captcha-interface-wrapper');
+             if(captchaWrapper) {
+                 captchaWrapper.classList.add('hidden');
+             }
+             const captchaInput = document.getElementById('captcha-input');
+             if(captchaInput) captchaInput.value = '';
+             
+             if (captchaTimer) {
+                 clearInterval(captchaTimer);
+                 captchaTimer = null;
+             }
+             
+             isCaptchaSessionActive = false; // Global state reset
+             
+             if (shouldResetButton) {
+                 const captchaButton = document.getElementById('start-captcha-btn');
+                 if (captchaButton && dailyCaptchaCount > 0) {
+                     captchaButton.disabled = false;
+                     captchaButton.textContent = 'Start';
+                 } else if (captchaButton) {
+                     captchaButton.disabled = true;
+                     captchaButton.textContent = 'Finished';
+                 }
+             }
+        }
+
+        function navigateTo(pageId) {
+            const appContainer = document.getElementById('app-container');
+            const authSection = document.getElementById('auth-section');
+
+            document.querySelectorAll('.main-page').forEach(page => page.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+            
+            // 🟢 Stop Captcha when navigating away from tasks
+            if (pageId !== 'tasks-page') {
+                stopCaptchaTimerAndReset(true); // Reset button when navigating away
+                hideAllTaskWrappers(); 
+            } else {
+                 // On entering task page, ensure the button state reflects non-active session
+                 const captchaWrapper = document.getElementById('captcha-interface-wrapper');
+                 if (captchaWrapper && captchaWrapper.classList.contains('hidden') && !isCaptchaSessionActive) {
+                     const captchaButton = document.getElementById('start-captcha-btn');
+                     if (captchaButton && dailyCaptchaCount > 0) {
+                         captchaButton.disabled = false;
+                         captchaButton.textContent = 'Start';
+                     }
+                 }
+            }
+
+
+            if (pageId === 'auth-section') {
+                if (appContainer) appContainer.classList.add('hidden');
+                if (authSection) authSection.classList.remove('hidden');
+                if (cooldownInterval) { 
+                     clearInterval(cooldownInterval);
+                     cooldownInterval = null;
+                }
+            } else {
+                if (authSection) authSection.classList.add('hidden');
+                if (appContainer) appContainer.classList.remove('hidden');
+                
+                const targetPage = document.getElementById(pageId);
+                if (targetPage) targetPage.classList.add('active');
+                
+                const link = document.querySelector(`.nav-link[data-page="${pageId}"]`);
+                if (link) link.classList.add('active');
+                
+                if (pageId === 'home-page') {
+                    const homeLink = document.querySelector(`.nav-link[data-page="home-page"]`);
+                    if (homeLink) homeLink.classList.add('active');
+                }
+
+                if (pageId === 'tasks-page') {
+                    // Only hide if we are not coming from a task itself
+                    const captchaWrapper = document.getElementById('captcha-interface-wrapper');
+                    const quizWrapper = document.getElementById('quiz-interface-wrapper');
+                    if(captchaWrapper && captchaWrapper.classList.contains('hidden') && quizWrapper && quizWrapper.classList.contains('hidden')) {
+                         hideAllTaskWrappers();
+                    }
+                }
+                
+                if (pageId === 'wallet-page') {
+                     document.getElementById('min-withdrawal-info').textContent = MIN_WITHDRAWAL_COINS;
+                     document.getElementById('required-referrals').textContent = REQUIRED_REFERRALS_FOR_WITHDRAWAL;
+                     
+                     if (userSnapshotData) {
+                         document.getElementById('current-referrals').textContent = userSnapshotData.successfulReferrals || 0;
+                     }
+                     const bdtValue = (MIN_WITHDRAWAL_COINS * BDT_PER_COIN).toFixed(2);
+                     document.getElementById('coin-value-info').textContent = `${MIN_WITHDRAWAL_COINS} Coins ≈ ৳${bdtValue} BDT`;
+                     if (currentUser) loadWithdrawalHistory(currentUser.uid); 
+                }
+                
+                if (document.getElementById('profile-name')) {
+                    document.getElementById('profile-name').textContent = userSnapshotData ? userSnapshotData.name || 'User' : 'User';
+                }
+            }
+        }
+        
+        // 🟢 Monetag Ad Logic FIX (Updated to handle immediate errors)
+        async function showMonetagAd() {
+            return new Promise((resolve, reject) => {
+                if (typeof show_10318648 === 'undefined') {
+                    console.error("Monetag Rewarded SDK function not loaded. Simulating ad failure.");
+                    showCustomAlert("🚫 অ্যাড লোডিং স্ক্রিপ্ট পাওয়া যায়নি। অনুগ্রহ করে ইন্টারনেট সংযোগ এবং ব্রাউজার সেটিংস চেক করুন।");
+                    reject(new Error("Monetag SDK Load Failure"));
+                    return;
+                }
+
+                try {
+                    // Start the ad sequence
+                    show_10318648().then(() => {
+                        console.log("Monetag Ad Watched Successfully.");
+                        resolve(); 
+                    }).catch((error) => {
+                        console.warn("Monetag Ad Error or User Closed Ad:", error);
+                        showCustomAlert("🚫 বিজ্ঞাপন দেখা হয়নি বা অ্যাড লোড হয়নি। পুরস্কার পেতে আবার চেষ্টা করুন।");
+                        reject(error); 
+                    });
+                } catch (e) {
+                    console.error("Error executing Monetag Rewarded Ad call:", e);
+                    showCustomAlert("🚫 অ্যাড লোড হচ্ছে না। আপনার অ্যাড ব্লকার বন্ধ করুন।");
+                    reject(e);
+                }
+            });
+        }
+        
+        // 🟢 Error handling refined in simulateAdAndProceed
+        async function simulateAdAndProceed(rewardFunction, type) { 
+            showLoader();
+            
+            try {
+                // 1. Ensure the ad runs and is watched successfully before the reward function
+                await showMonetagAd(); 
+                
+                // 2. If ad succeeds, execute reward function
+                const rewardCoins = await rewardFunction(); 
+                showCustomAlert(`${type} Successful! 🎉 আপনি ${rewardCoins} কয়েন অর্জন করেছেন!`);
+                
+            } catch (error) {
+                console.error("Ad or Reward Process Interrupted:", error);
+                // If Ad fails, the reward function is skipped entirely for these tasks.
+            } finally {
+                hideLoader();
+            }
+        }
+
+        function formatCooldown(ms) {
+            const totalSeconds = Math.floor(ms / 1000);
+            const minutes = Math.floor(totalSeconds / 60);
+            const seconds = totalSeconds % 60;
+            return `${minutes}m ${seconds}s`;
+        }
+        
+        function safeTimestampToDate(timestamp) {
+            if (timestamp && timestamp.toDate) {
+                return timestamp.toDate();
+            }
+            if (timestamp instanceof Date) {
+                return timestamp;
+            }
+            return new Date(0); 
+        }
+        
+        function updateButtonCooldown(buttonId, lastTime, cooldown, defaultText, countdownPrefix, limit) {
+             const button = document.getElementById(buttonId);
+             if (!button) return;
+
+             const now = Date.now();
+             const lastTimestamp = safeTimestampToDate(lastTime).getTime();
+             const timeSince = now - lastTimestamp;
+             
+             if (limit !== undefined && limit <= 0) {
+                 button.textContent = "Finished";
+                 button.disabled = true;
+                 return;
+             }
+
+             if (timeSince < cooldown) {
+                 const remainingMS = cooldown - timeSince;
+                 button.textContent = `${countdownPrefix} ${formatCooldown(remainingMS)}`;
+                 button.disabled = true;
+             } else {
+                 button.textContent = defaultText;
+                 button.disabled = false;
+             }
+             
+             if (buttonId === 'checkin-btn' && userSnapshotData) {
+                 const today = new Date().toDateString();
+                 const lastCheckInDate = userSnapshotData.lastCheckInDate;
+                 
+                 if (lastCheckInDate === today) {
+                     button.textContent = "Checked In Today! ✅";
+                     button.disabled = true;
+                 }
+             }
+        }
+        
+        function updateAllCooldownDisplays(data) {
+            const updateMiniButton = (btnId, text, isDisabled) => {
+                const button = document.getElementById(btnId);
+                if (button) {
+                    button.textContent = text;
+                    button.disabled = isDisabled;
+                }
+            };
+
+            // Check-in (Not in grid)
+            updateButtonCooldown('checkin-btn', data.lastCheckInTimestamp, CHECK_IN_COOLDOWN, 'Check In Now ✨', 'আবার চেক-ইন');
+            
+            // 2. Spin & Win
+            const spinButtonId = 'spin-btn';
+            updateButtonCooldown(spinButtonId, data.lastSpinTime, SPIN_COOLDOWN, 'Spin', 'Cooldown:', data.dailySpinLeft);
+
+            // 3. Complete Captcha (🚨 CAPTCHA BUTTON FIX)
+            const captchaButtonId = 'start-captcha-btn';
+            
+            if (data.dailyCaptchaLeft <= 0) {
+                updateMiniButton(captchaButtonId, 'Finished', true);
+            } else if (isCaptchaSessionActive) { // 🚨 Use global state to check active status
+                // If the captcha interface is currently visible, the button is 'Active' and disabled
+                updateMiniButton(captchaButtonId, 'Active', true); 
+            } else {
+                // If limits remain AND the interface is hidden, the button is 'Start' and enabled.
+                updateMiniButton(captchaButtonId, 'Start', false);
+            }
+            
+            // 4. Answer Quiz (Easy/Original)
+            const quizButtonId = 'start-quiz-btn';
+            const quizContainer = document.getElementById('quiz-interface-wrapper');
+            const isQuizActive = quizContainer && !quizContainer.classList.contains('hidden');
+            if (isQuizActive) {
+                updateMiniButton(quizButtonId, 'Active', true);
+            } else if (data.dailyQuizLeft <= 0) {
+                updateMiniButton(quizButtonId, 'Finished (25/25)', true);
+            } else {
+                updateButtonCooldown(quizButtonId, data.lastQuizTime, QUIZ_COOLDOWN, 'Start', 'Cooldown:', data.dailyQuizLeft);
+            }
+
+            // 5. Watch Short Ad
+            const shortAdButtonId = 'watch-short-ad-btn';
+            updateButtonCooldown(shortAdButtonId, data.lastShortAdTime, 0, 'Watch', 'Watch', data.dailyShortAdsLeft); 
+            
+            // 6. Add Chak
+            const addChakButtonId = 'add-chak-btn';
+            updateButtonCooldown(addChakButtonId, data.lastAddChakTime, ADD_CHAK_COOLDOWN, 'Watch', 'Cooldown:', data.dailyAddChakLeft);
+            
+            // 7. Lucky Box
+            const luckyBoxButtonId = 'luckyBoxButton';
+            updateButtonCooldown(luckyBoxButtonId, data.lastLuckyBoxTime, LUCKY_BOX_COOLDOWN, 'Open', 'Cooldown:', data.dailyLuckyBoxLeft);
+            
+            // 8. App Install Offers
+            const appAdButtonId = 'app-ad-btn';
+            updateButtonCooldown(appAdButtonId, data.lastAppAdTime, 0, 'Install', 'Install', data.dailyAppAdsLeft);
+
+            // Update detailed info displays
+            const captchaCountDisplay = document.getElementById('captcha-left-count-display');
+            if (captchaCountDisplay) captchaCountDisplay.textContent = dailyCaptchaCount || 0;
+            const quizCountDisplay = document.getElementById('quiz-left-count-display');
+            if (quizCountDisplay) quizCountDisplay.textContent = dailyQuizCount || 0; 
+            
+             // 🚨 Update mistake counters
+            const captchaMistakeCounter = document.getElementById('captcha-mistake-counter');
+            if (captchaMistakeCounter) captchaMistakeCounter.textContent = `Incorrect Attempts: ${captchaMistakes}/2 (No deduction yet)`;
+            const quizMistakeCounter = document.getElementById('quiz-mistake-counter');
+            if (quizMistakeCounter) quizMistakeCounter.textContent = `Incorrect Attempts: ${quizMistakes}/2 (No deduction yet)`;
+        }
+
+        function startCooldownDisplay(data) {
+            if (cooldownInterval) clearInterval(cooldownInterval);
+            updateAllCooldownDisplays(data); 
+            cooldownInterval = setInterval(() => {
+                if (currentUser && userSnapshotData) {
+                    updateAllCooldownDisplays(userSnapshotData); 
+                }
+            }, 1000); 
+        }
+
+        // ************************************************************
+        // *** 5.3 FIREBASE AUTH & DATA HANDLING ***
+        // ************************************************************
+        
+        async function updateBalanceInTransaction(uid, amountUSD, type, transaction) {
+            const userRef = db.collection('users').doc(uid);
+            const userDoc = await transaction.get(userRef);
+            if (!userDoc.exists) {
+                throw "User document not found!";
+            }
+            
+            const data = userDoc.data();
+            const rewardCoins = Math.round(amountUSD * COINS_PER_USD);
+            const currentCoins = data.coins || 0;
+            const newCoins = currentCoins + rewardCoins;
+            
+            const updatePayload = {
+                coins: newCoins,
+                [`last${type}Time`]: firebase.firestore.FieldValue.serverTimestamp(),
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            };
+
+            // Referral Commission Logic (If applicable)
+            if (data.referredBy && data.referrerUID) {
+                const commissionCoins = Math.round(rewardCoins * 0.10); // 10% commission
+                const referrerRef = db.collection('users').doc(data.referrerUID);
+                
+                const referrerDoc = await transaction.get(referrerRef);
+                if (referrerDoc.exists) {
+                    const referrerData = referrerDoc.data();
+                    const currentReferrerCoins = referrerData.coins || 0;
+                    
+                    transaction.update(referrerRef, {
+                        coins: currentReferrerCoins + commissionCoins,
+                        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                        totalCommissionEarned: (referrerData.totalCommissionEarned || 0) + commissionCoins
+                    });
+                }
+            }
+            
+            // Specific Task Limits/Counts Update (Only deduct if the task is a success)
+            switch (type) {
+                case 'CheckIn':
+                    const today = new Date().toDateString();
+                    const currentDay = data.checkinDay || 0;
+                    updatePayload.checkinDay = currentDay + 1;
+                    updatePayload.lastCheckInDate = today;
+                    break;
+                case 'Spin':
+                    updatePayload.dailySpinLeft = (data.dailySpinLeft || 0) - 1;
+                    break;
+                case 'LuckyBox':
+                    updatePayload.dailyLuckyBoxLeft = (data.dailyLuckyBoxLeft || 0) - 1;
+                    break;
+                case 'ShortAd':
+                    updatePayload.dailyShortAdsLeft = (data.dailyShortAdsLeft || 0) - 1;
+                    break;
+                case 'AddChak':
+                    updatePayload.dailyAddChakLeft = (data.dailyAddChakLeft || 0) - 1;
+                    break;
+                case 'AppAd':
+                    updatePayload.dailyAppAdsLeft = (data.dailyAppAdsLeft || 0) - 1;
+                    break;
+                case 'Quiz':
+                    // Quiz success logic: deduct 1 limit and advance index
+                    updatePayload.dailyQuizLeft = (data.dailyQuizLeft || 0) - 1;
+                    updatePayload.lastQuizTime = firebase.firestore.FieldValue.serverTimestamp(); 
+                    let newQuizIndex = (data.currentQuizIndex || 0) + 1;
+                    if (newQuizIndex >= quizQuestions.length) newQuizIndex = 0;
+                    updatePayload.currentQuizIndex = newQuizIndex;
+                    updatePayload.quizMistakes = 0; // Reset mistakes on success
+                    break;
+                case 'Captcha':
+                    // Captcha success logic: deduct 1 limit and reset mistakes
+                    updatePayload.dailyCaptchaLeft = (data.dailyCaptchaLeft || 0) - 1;
+                    updatePayload.captchaMistakes = 0; // Reset mistakes on success
+                    break;
+                default:
+                    // No specific counter update needed
+            }
+
+            transaction.update(userRef, updatePayload);
+            return rewardCoins;
+        }
+
+        async function handleLogin() { showCustomAlert("Login logic is not fully implemented in this snippet."); }
+        async function handleSignup() { showCustomAlert("Signup logic is not fully implemented in this snippet."); }
+        
+        async function checkAndResetDailyLimits(data, userRef, transaction) {
+            const today = new Date().toDateString();
+            const lastLoginDate = data.lastLoginDate;
+            let resetNeeded = false;
+            let updatePayload = { updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
+
+            if (lastLoginDate !== today) {
+                updatePayload.dailySpinLeft = 10;
+                updatePayload.dailyQuizLeft = DAILY_QUIZ_LIMIT; 
+                updatePayload.dailyCaptchaLeft = DAILY_CAPTCHA_LIMIT; 
+                updatePayload.dailyShortAdsLeft = DAILY_SHORT_AD_LIMIT;
+                updatePayload.dailyAddChakLeft = DAILY_ADD_CHAK_LIMIT;
+                updatePayload.dailyAppAdsLeft = DAILY_APP_AD_LIMIT;
+                updatePayload.dailyLuckyBoxLeft = DAILY_LUCKY_BOX_LIMIT;
+                updatePayload.quizMistakes = 0; // Reset mistakes
+                updatePayload.captchaMistakes = 0; // 🚨 Reset captcha mistakes
+                
+                if ((data.currentQuizIndex || 0) >= quizQuestions.length) { 
+                    updatePayload.currentQuizIndex = 0;
+                }
+                
+                updatePayload.lastLoginDate = today;
+                resetNeeded = true;
+            }
+
+            if (resetNeeded) {
+                transaction.update(userRef, updatePayload);
+                dailyQuizCount = updatePayload.dailyQuizLeft;
+                dailyCaptchaCount = updatePayload.dailyCaptchaLeft;
+                dailySpinCount = updatePayload.dailySpinLeft;
+                dailyShortAdsCount = updatePayload.dailyShortAdsLeft;
+                dailyAddChakCount = updatePayload.dailyAddChakLeft;
+                dailyAppAdsCount = updatePayload.dailyAppAdsLeft;
+                currentQuizIndex = updatePayload.currentQuizIndex || 0; 
+                quizMistakes = updatePayload.quizMistakes;
+                captchaMistakes = updatePayload.captchaMistakes; // 🚨 Update global state
+                return true;
+            }
+            
+            dailyQuizCount = data.dailyQuizLeft || 0;
+            dailyCaptchaCount = data.dailyCaptchaLeft || 0;
+            dailySpinCount = data.dailySpinLeft || 0;
+            dailyShortAdsCount = data.dailyShortAdsLeft || 0;
+            dailyAddChakCount = data.dailyAddChakLeft || 0;
+            dailyAppAdsCount = data.dailyAppAdsLeft || 0;
+            currentQuizIndex = data.currentQuizIndex || 0; 
+            quizMistakes = data.quizMistakes || 0;
+            captchaMistakes = data.captchaMistakes || 0; // 🚨 Update global state
+
+            return false;
+        }
+
+        function updateUserData(uid) {
+            const userRef = db.collection('users').doc(uid);
+            userRef.onSnapshot(async doc => {
+                if (doc.exists) {
+                    const data = doc.data();
+                    userSnapshotData = data; 
+                    
+                    try {
+                         // Run checkAndReset in a transaction to ensure atomicity
+                         await db.runTransaction(async (transaction) => {
+                            const freshDoc = await transaction.get(userRef);
+                            await checkAndResetDailyLimits(freshDoc.data(), userRef, transaction); 
+                            // Update global state again after potential reset
+                            const postResetData = (await transaction.get(userRef)).data();
+                            dailyQuizCount = postResetData.dailyQuizLeft || 0;
+                            dailyCaptchaCount = postResetData.dailyCaptchaLeft || 0;
+                            quizMistakes = postResetData.quizMistakes || 0;
+                            captchaMistakes = postResetData.captchaMistakes || 0; // 🚨 Update global state
+                            currentQuizIndex = postResetData.currentQuizIndex || 0;
+                         });
+                    } catch (e) {
+                        console.error("Daily Reset Transaction Failed (may be okay):", e);
+                    }
+                    
+                    const coins = userSnapshotData.coins || 0;
+                    const bdt = coins * BDT_PER_COIN; 
+                    const usd = bdt * BDT_TO_USD_RATE;
+
+                    document.getElementById('coin-balance').textContent = coins.toFixed(0);
+                    document.getElementById('coin-balance-card').textContent = coins.toFixed(0);
+                    document.getElementById('usd-balance').textContent = usd.toFixed(3);
+                    document.getElementById('local-balance').textContent = bdt.toFixed(2);
+                    
+                    const walletCoinBalance = document.getElementById('wallet-coin-balance');
+                    if(walletCoinBalance) walletCoinBalance.textContent = coins.toFixed(0);
+                    
+                    document.getElementById('profile-name').textContent = data.name || 'User';
+                    if (document.getElementById('profile-name-full')) document.getElementById('profile-name-full').textContent = data.name || 'User Name';
+                    document.getElementById('profile-email').textContent = data.email || currentUser.email;
+                    document.getElementById('referral-code').value = data.referralCode || 'N/A';
+                    
+                    document.getElementById('profile-coin-balance-display').textContent = coins.toFixed(0);
+                    document.getElementById('profile-usd-balance-display').textContent = usd.toFixed(3);
+                    
+                    const totalReferrals = data.successfulReferrals || 0;
+                    document.getElementById('total-referrals').textContent = totalReferrals;
+                    document.getElementById('current-referrals').textContent = totalReferrals;
+                    
+                    document.getElementById('checkin-day').textContent = data.checkinDay || 0;
+                    
+                    // Update global state variables from snapshot (ensuring latest)
+                    dailyQuizCount = data.dailyQuizLeft || 0;
+                    dailyCaptchaCount = data.dailyCaptchaLeft || 0;
+                    dailySpinCount = data.dailySpinLeft || 0;
+                    dailyShortAdsCount = data.dailyShortAdsLeft || 0;
+                    dailyAddChakCount = data.dailyAddChakLeft || 0; 
+                    dailyAppAdsCount = data.dailyAppAdsLeft || 0;
+                    currentQuizIndex = data.currentQuizIndex || 0; 
+                    quizMistakes = data.quizMistakes || 0;
+                    captchaMistakes = data.captchaMistakes || 0; // 🚨 Update global state
+                    
+                    startCooldownDisplay(data);
+                    
+                } else {
+                    console.error("User data not found in Firestore. Logging out...");
+                    auth.signOut();
+                }
+            }, error => {
+                console.error("Error listening to user data:", error);
+                showCustomAlert("Error connecting to data. Please refresh.");
+            });
+        }
+        
+        // ************************************************************
+        // *** 5.4 TASK LOGICS (FIXED CAPTCHA & QUIZ) ***
+        // ************************************************************
+        
+        async function handleCheckIn() {
+             try {
+                const rewardCoins = await db.runTransaction(async (transaction) => {
+                    const reward = REWARD_CHECK_IN_BASE + ((userSnapshotData.checkinDay || 0) * REWARD_CHECK_IN_INCREMENT);
+                    return await updateBalanceInTransaction(currentUser.uid, reward, 'CheckIn', transaction);
+                });
+                showCustomAlert(`Daily Check-in Successful! 🎉 You earned ${rewardCoins} Coins.`);
+            } catch (error) {
+                console.error("Check-in failed:", error);
+                showCustomAlert("Check-in failed. Please try again. 😔");
+            } 
+        }
+
+        async function handleSpin() {
+            await simulateAdAndProceed(async () => {
+                return await db.runTransaction(async (transaction) => {
+                    const rewardUSD = REWARD_SPIN_MIN + (Math.random() * (REWARD_SPIN_MAX - REWARD_SPIN_MIN));
+                    return await updateBalanceInTransaction(currentUser.uid, rewardUSD, 'Spin', transaction);
+                });
+            }, 'Spin & Win');
+        }
+
+        async function handleAddChak() {
+            await simulateAdAndProceed(async () => {
+                return await db.runTransaction(async (transaction) => {
+                    return await updateBalanceInTransaction(currentUser.uid, REWARD_ADD_CHAK, 'AddChak', transaction);
+                });
+            }, 'Add Chak');
+        }
+        
+        async function handleLuckyBox() {
+             await simulateAdAndProceed(async () => {
+                 return await db.runTransaction(async (transaction) => {
+                     const rewardUSD = REWARD_LUCKY_BOX_MIN + (Math.random() * (REWARD_LUCKY_BOX_MAX - REWARD_LUCKY_BOX_MIN));
+                     return await updateBalanceInTransaction(currentUser.uid, rewardUSD, 'LuckyBox', transaction);
+                 });
+             }, 'Lucky Box');
+        }
+        
+        async function handleShortAd() {
+             await simulateAdAndProceed(async () => {
+                 return await db.runTransaction(async (transaction) => {
+                     return await updateBalanceInTransaction(currentUser.uid, REWARD_SHORT_AD, 'ShortAd', transaction);
+                 });
+             }, 'Short Ad');
+        }
+        
+        async function handleAppAd() {
+             await simulateAdAndProceed(async () => {
+                 return await db.runTransaction(async (transaction) => {
+                     return await updateBalanceInTransaction(currentUser.uid, REWARD_APP_AD, 'AppAd', transaction);
+                 });
+             }, 'App Offer');
+        }
+
+        // --- QUIZ LOGIC (INTERNATIONAL/HARDER) ---
+        const quizQuestions = [
+            { q: "Which gas makes up approximately 78% of Earth's atmosphere?", ans: "Nitrogen", options: ["Oxygen", "Argon", "Carbon Dioxide", "Nitrogen"] },
+            { q: "Who is the first person in space?", ans: "Yuri Gagarin", options: ["Neil Armstrong", "Buzz Aldrin", "Yuri Gagarin", "Valentina Tereshkova"] },
+            { q: "What is the hardest natural substance on Earth?", ans: "Diamond", options: ["Granite", "Iron", "Diamond", "Quartz"] },
+            { q: "What year did the Titanic sink?", ans: "1912", options: ["1905", "1912", "1918", "1923"] },
+            { q: "Which famous scientist developed the theory of relativity?", ans: "Albert Einstein", options: ["Isaac Newton", "Galileo Galilei", "Albert Einstein", "Nikola Tesla"] },
+            { q: "How many bones are in the average adult human body?", ans: "206", options: ["200", "206", "212", "198"] },
+            { q: "What is the smallest planet in our solar system?", ans: "Mercury", options: ["Mars", "Mercury", "Venus", "Pluto"] },
+            { q: "Which country gifted the Statue of Liberty to the US?", ans: "France", options: ["Spain", "Germany", "France", "England"] },
+            { q: "In computing, what does RAM stand for?", ans: "Random Access Memory", options: ["Read Access Memory", "Rapid Access Module", "Random Access Memory", "Remote Activation Mechanism"] },
+            { q: "What is the chemical symbol for gold?", ans: "Au", options: ["Ag", "Go", "Au", "Fe"] },
+            { q: "What is the capital of Australia?", ans: "Canberra", options: ["Sydney", "Melbourne", "Canberra", "Perth"] },
+            { q: "How many hearts does an octopus have?", ans: "Three", options: ["One", "Two", "Three", "Four"] },
+            { q: "Which currency is used in Japan?", ans: "Yen", options: ["Yuan", "Won", "Yen", "Rupee"] },
+            { q: "What is the square root of 144?", ans: "12", options: ["10", "14", "12", "16"] },
+            { q: "Who painted the Mona Lisa?", ans: "Leonardo da Vinci", options: ["Michelangelo", "Raphael", "Vincent van Gogh", "Leonardo da Vinci"] },
+            { q: "What is the main ingredient in traditional Japanese Miso soup?", ans: "Soybeans", options: ["Rice", "Tofu", "Soybeans", "Seaweed"] },
+            { q: "Which geometric shape has 8 sides?", ans: "Octagon", options: ["Hexagon", "Pentagon", "Decagon", "Octagon"] },
+            { q: "In the human body, what do tendons connect?", ans: "Muscle to Bone", options: ["Bone to Bone", "Muscle to Muscle", "Muscle to Bone", "Nerve to Muscle"] },
+            { q: "What is the name of the longest river in the world?", ans: "Nile", options: ["Amazon", "Yangtze", "Nile", "Mississippi"] },
+            { q: "Which language has the most native speakers?", ans: "Mandarin Chinese", options: ["English", "Spanish", "Mandarin Chinese", "Hindi"] },
+            { q: "Which planet is known for its rings?", ans: "Saturn", options: ["Jupiter", "Uranus", "Neptune", "Saturn"] },
+            { q: "What is the primary function of chlorophyll in plants?", ans: "Absorb sunlight", options: ["Transport water", "Absorb CO2", "Absorb sunlight", "Store energy"] },
+            { q: "The year 1989 is associated with the fall of which wall?", ans: "Berlin Wall", options: ["Great Wall", "Hadrian's Wall", "Berlin Wall", "Western Wall"] },
+            { q: "Which continent is known as the 'Dark Continent'?", ans: "Africa", options: ["Asia", "Australia", "Africa", "South America"] },
+            { q: "What is the name of the fictional city where Batman lives?", ans: "Gotham City", options: ["Starling City", "Metropolis", "Central City", "Gotham City"] }
+        ];
+
+        let selectedQuizOption = null;
+
+        function selectQuizOption(selectedDiv, answer) {
+            document.querySelectorAll('#quiz-options-container .quiz-option').forEach(div => div.classList.remove('selected'));
+            selectedDiv.classList.add('selected');
+            selectedQuizOption = answer;
+            document.getElementById('quiz-submit-btn').disabled = false;
+        }
+
+        function loadQuizQuestion(index) {
+            const totalQuestions = quizQuestions.length;
+            const effectiveIndex = index % totalQuestions; 
+
+            const questionData = quizQuestions[effectiveIndex];
+            
+            const quizLeftCountDisplay = document.getElementById('quiz-left-count-display');
+            if (quizLeftCountDisplay) quizLeftCountDisplay.textContent = dailyQuizCount;
+            
+            const mistakeCounter = document.getElementById('quiz-mistake-counter');
+            if (mistakeCounter) mistakeCounter.textContent = `Incorrect Attempts: ${quizMistakes}/2 (No deduction yet)`;
+
+
+            document.getElementById('quiz-question').textContent = questionData.q;
+            
+            const optionsContainer = document.getElementById('quiz-options-container');
+            if (optionsContainer) optionsContainer.innerHTML = '';
+            
+            questionData.options.forEach(option => {
+                const div = document.createElement('div');
+                // 🚨 Updated class name for styling
+                div.className = 'quiz-option card-bg text-gray-300'; 
+                div.textContent = option;
+                div.onclick = () => selectQuizOption(div, option);
+                if (optionsContainer) optionsContainer.appendChild(div);
+            });
+            
+            selectedQuizOption = null;
+            document.getElementById('quiz-submit-btn').disabled = true;
+        }
+
+        async function startQuizTask() {
+            if (!currentUser) return showCustomAlert("Please log in first. 🔑");
+            
+            const startQuizBtn = document.getElementById('start-quiz-btn');
+            
+            if (startQuizBtn && startQuizBtn.disabled && userSnapshotData.dailyQuizLeft <= 0) {
+                 return showCustomAlert(`You have completed all ${DAILY_QUIZ_LIMIT} daily quizzes. Try again tomorrow! 🧠`);
+            }
+            
+            if (startQuizBtn && startQuizBtn.disabled && userSnapshotData.dailyQuizLeft > 0) {
+                return showCustomAlert("অনুগ্রহ করে কুইজ শুরু করার জন্য অপেক্ষা করুন। ⏳");
+            }
+            
+            if (dailyQuizCount <= 0) {
+                return showCustomAlert(`You have completed all ${DAILY_QUIZ_LIMIT} daily quizzes. Try again tomorrow! 🧠`);
+            }
+
+            hideAllTaskWrappers(); 
+            const quizWrapper = document.getElementById('quiz-interface-wrapper');
+            if (quizWrapper) quizWrapper.classList.remove('hidden');
+            
+            // Sync current state before loading
+            quizMistakes = userSnapshotData.quizMistakes || 0;
+            currentQuizIndex = userSnapshotData.currentQuizIndex || 0;
+            
+            loadQuizQuestion(currentQuizIndex);
+            
+             // Disable Start button while Quiz is active
+            if (startQuizBtn) {
+                 startQuizBtn.disabled = true;
+                 startQuizBtn.textContent = 'Active';
+            }
+        }
+
+        async function submitQuiz() {
+             if (selectedQuizOption === null) return showCustomAlert("Please select an answer.");
+            
+            const submitBtn = document.getElementById('quiz-submit-btn');
+            submitBtn.disabled = true;
+            
+            const questionData = quizQuestions[currentQuizIndex % quizQuestions.length];
+            const isCorrect = (selectedQuizOption === questionData.ans);
+            
+            // 🚨 Color Feedback Logic
+            document.querySelectorAll('#quiz-options-container .quiz-option').forEach(div => {
+                 div.onclick = null; // Disable further clicks
+                 if (div.textContent === questionData.ans) {
+                     div.classList.add('correct');
+                 } else if (div.classList.contains('selected')) {
+                     div.classList.add('incorrect');
+                 }
+            });
+
+            if (!isCorrect) {
+                
+                // 🚨 MISTAKE COUNT LOGIC
+                quizMistakes++;
+                const mistakeCounter = document.getElementById('quiz-mistake-counter');
+                if (mistakeCounter) mistakeCounter.textContent = `Incorrect Attempts: ${quizMistakes}/2 (Deduction on 2)`;
+                
+                let limitDeducted = false;
+
+                if (quizMistakes >= 2) {
+                    showCustomAlert("Incorrect Answer! Task failed. 2 consecutive mistakes deduct 1 limit. Try again after cooldown.");
+                    limitDeducted = true;
+                } else {
+                    showCustomAlert("Incorrect Answer! One mistake recorded. One more mistake will deduct a limit.");
+                }
+
+                // --- Update Firebase (Mistake/Index/Cooldown) ---
+                try {
+                    await db.runTransaction(async (transaction) => {
+                        const userRef = db.collection('users').doc(currentUser.uid);
+                        const data = (await transaction.get(userRef)).data();
+                        
+                        let newDailyQuizLeft = data.dailyQuizLeft || 0;
+                        let newQuizIndex = (data.currentQuizIndex || 0) + 1;
+                        if (newQuizIndex >= quizQuestions.length) newQuizIndex = 0; 
+                        
+                        let newMistakes = data.quizMistakes || 0;
+
+                        if (limitDeducted) {
+                            newDailyQuizLeft = Math.max(0, newDailyQuizLeft - 1);
+                            newMistakes = 0; // Reset mistakes after deduction
+                        } else {
+                            newMistakes = (data.quizMistakes || 0) + 1;
+                        }
+
+                        transaction.update(userRef, {
+                            dailyQuizLeft: newDailyQuizLeft,
+                            quizMistakes: newMistakes,
+                            lastQuizTime: firebase.firestore.FieldValue.serverTimestamp(),
+                            updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                            currentQuizIndex: newQuizIndex 
+                        });
+                        
+                        // Update global state for next load/display
+                        quizMistakes = newMistakes;
+                        dailyQuizCount = newDailyQuizLeft;
+                        currentQuizIndex = newQuizIndex;
+                    });
+                } catch (e) {
+                    console.error("Failed to update quiz data on failure:", e);
+                }
+                
+                // Navigate back after a delay
+                setTimeout(() => {
+                    hideAllTaskWrappers();
+                    // Reset the button status manually here since we failed and are navigating away from the interface.
+                    const startQuizBtn = document.getElementById('start-quiz-btn');
+                    if (startQuizBtn && dailyQuizCount > 0) {
+                        startQuizBtn.disabled = false;
+                        startQuizBtn.textContent = 'Start';
+                    }
+                }, 2500);
+                return;
+            }
+
+            // Correct Answer - Show Ad and Give Reward
+            await simulateAdAndProceed(async () => {
+                // Correct logic: successful answer also resets mistakes to 0
+                return await db.runTransaction(async (transaction) => {
+                    // Update balance and deduct limit via updateBalanceInTransaction (type 'Quiz')
+                    const rewardCoins = await updateBalanceInTransaction(currentUser.uid, REWARD_QUIZ_FIXED, 'Quiz', transaction);
+                    
+                    // Additionally reset mistake counter on success
+                    const userRef = db.collection('users').doc(currentUser.uid);
+                    // This is already handled inside updateBalanceInTransaction, but for clarity:
+                    // transaction.update(userRef, { quizMistakes: 0 }); 
+                    
+                    quizMistakes = 0; // Update global state
+                    
+                    return rewardCoins;
+                });
+            }, 'Quiz');
+            
+            hideAllTaskWrappers();
+            // Reset the button status manually here after success
+            const startQuizBtn = document.getElementById('start-quiz-btn');
+            if (startQuizBtn && dailyQuizCount > 0) {
+                startQuizBtn.disabled = false;
+                startQuizBtn.textContent = 'Start';
+            }
+        }
+        
+        // --- CAPTCHA LOGIC (FINAL FIX) ---
+        function generateRandomCaptcha(length = 6) {
+            // 🚨 Generate a new captcha every time
+            const chars = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            let result = '';
+            for (let i = 0; i < length; i++) {
+                result += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return result;
+        }
+
+        function generateAndDisplayCaptcha() {
+            currentCorrectCaptcha = generateRandomCaptcha();
+            document.getElementById('captcha-display').textContent = currentCorrectCaptcha;
+            document.getElementById('captcha-timer').textContent = `Time left: ${CAPTCHA_TIME_LIMIT}s`;
+            document.getElementById('captcha-submit-btn').disabled = false;
+            
+             // Update mistake display
+            const mistakeCounter = document.getElementById('captcha-mistake-counter');
+            if (mistakeCounter) mistakeCounter.textContent = `Incorrect Attempts: ${captchaMistakes}/2 (No deduction yet)`;
+        }
+
+        function startCaptchaTimeLimit() {
+            let timeLeft = CAPTCHA_TIME_LIMIT;
+            const timerDisplay = document.getElementById('captcha-timer');
+            const submitBtn = document.getElementById('captcha-submit-btn');
+
+            if (captchaTimer) clearInterval(captchaTimer);
+
+            captchaTimer = setInterval(() => {
+                timeLeft--;
+                timerDisplay.textContent = `Time left: ${timeLeft}s`;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(captchaTimer);
+                    captchaTimer = null;
+                    timerDisplay.textContent = 'Time Out! ⏳ Failed.'; 
+                    submitBtn.disabled = true;
+                    
+                    // 🚨 IMPORTANT: Pass the isTimeout flag true
+                    submitCaptcha(true); 
+                }
+            }, 1000);
+        }
+
+        async function startCaptchaTask() {
+             if (!currentUser) return showCustomAlert("Please log in first. 🔑");
+            
+             if (dailyCaptchaCount <= 0) {
+                 stopCaptchaTimerAndReset(true);
+                 return showCustomAlert("আজকের ক্যাপচা সীমা শেষ। 🚫");
+             }
+             
+             // 🚨 Check if a session is already active (prevents double start)
+             if (isCaptchaSessionActive) return; 
+
+             // 🚨 Hide other task interfaces
+             hideAllTaskWrappers(); 
+             
+             // Show Captcha interface
+             const captchaWrapper = document.getElementById('captcha-interface-wrapper');
+             if (captchaWrapper) captchaWrapper.classList.remove('hidden');
+             
+             isCaptchaSessionActive = true; // 🚨 Set session as active
+             
+             // 🚨 Set the button to active/disabled status
+             const startCaptchaBtn = document.getElementById('start-captcha-btn');
+             if (startCaptchaBtn) {
+                 startCaptchaBtn.disabled = true;
+                 startCaptchaBtn.textContent = 'Active';
+             }
+
+             const captchaInput = document.getElementById('captcha-input');
+             if (captchaInput) captchaInput.value = '';
+             
+             // Sync mistake counter before starting
+             captchaMistakes = userSnapshotData.captchaMistakes || 0;
+             
+             generateAndDisplayCaptcha();
+             startCaptchaTimeLimit();
+             
+             // Update display again
+             const captchaCountDisplay = document.getElementById('captcha-left-count-display');
+             if (captchaCountDisplay) captchaCountDisplay.textContent = dailyCaptchaCount;
+        }
+
+        async function submitCaptcha(isTimeout = false) {
+            // 1. Immediately stop the timer to prevent race conditions (THE CORE FIX)
+            const input = document.getElementById('captcha-input').value.trim().toUpperCase();
+            const correctCaptcha = currentCorrectCaptcha.toUpperCase();
+            
+            // 🚨 IMPORTANT: Stop the timer BEFORE DB operations
+            stopCaptchaTimerAndReset(false); 
+            
+            const isCorrect = (input === correctCaptcha && !isTimeout);
+            
+            const handleFailureAndProceed = async (alertMessage) => {
+                 showCustomAlert(alertMessage);
+                 
+                 let newDailyCaptchaCount = dailyCaptchaCount;
+                 let newMistakes = captchaMistakes;
+                 let limitDeducted = false;
+
+                 // 🚨 MISTAKE COUNT LOGIC
+                 if (!isTimeout && !isCorrect) { // Incorrect input, not a timeout
+                    newMistakes++;
+                 } else if (isTimeout) { // Timeout also counts as a mistake/failure attempt
+                    newMistakes++;
+                 }
+
+                 if (newMistakes >= 2) {
+                     limitDeducted = true;
+                     newMistakes = 0; // Reset mistakes after deduction
+                 }
+
+                 // --- Update Firebase ---
+                 try {
+                     await db.runTransaction(async (transaction) => {
+                         const userRef = db.collection('users').doc(currentUser.uid);
+                         const userDoc = await transaction.get(userRef);
+                         const data = userDoc.data();
+                         
+                         if (limitDeducted) {
+                            newDailyCaptchaCount = Math.max(0, (data.dailyCaptchaLeft || 0) - 1);
+                         } else {
+                            newDailyCaptchaCount = data.dailyCaptchaLeft || 0;
+                         }
+
+                         transaction.update(userRef, {
+                             dailyCaptchaLeft: newDailyCaptchaCount,
+                             captchaMistakes: newMistakes,
+                             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                         });
+                         
+                         // Update global state immediately
+                         dailyCaptchaCount = newDailyCaptchaCount; 
+                         captchaMistakes = newMistakes;
+                         userSnapshotData.dailyCaptchaLeft = newDailyCaptchaCount;
+                         userSnapshotData.captchaMistakes = newMistakes;
+
+                         // Update display
+                         const mistakeCounter = document.getElementById('captcha-mistake-counter');
+                         if (mistakeCounter) mistakeCounter.textContent = `Incorrect Attempts: ${captchaMistakes}/2 (Deduction on 2)`;
+                     });
+                 } catch (e) {
+                     console.error("Failed to update captcha data on failure:", e);
+                 }
+                 
+                 // 🚨 CORE FIX: Instead of calling startCaptchaTask, we reset the button
+                 stopCaptchaTimerAndReset(true); 
+
+                 if (dailyCaptchaCount <= 0) {
+                     showCustomAlert("Today's Captcha limit reached! 🚫");
+                 } else if (limitDeducted) {
+                      showCustomAlert("টানা ২ বার ভুল হওয়ায় ১টি টাস্ক কাটা হলো। আবার চেষ্টা করুন।");
+                 }
+            }
+
+            if (isCorrect) {
+                 // --- SUCCESS: Show Ad and Reward ---
+                 showLoader();
+                 try {
+                      await showMonetagAd(); 
+                      const rewardCoins = await db.runTransaction(async (transaction) => {
+                          // updateBalanceInTransaction will also deduct 1 from dailyCaptchaLeft and reset captchaMistakes
+                          return await updateBalanceInTransaction(currentUser.uid, REWARD_CAPTCHA, 'Captcha', transaction);
+                      });
+                      
+                      showCustomAlert(`Captcha Correct! 🎉 আপনি ${rewardCoins} কয়েন অর্জন করেছেন!`);
+                      
+                      // Check new daily count after transaction
+                      dailyCaptchaCount--; 
+                      captchaMistakes = 0; // Reset global state
+                      
+                      // 🚨 CORE FIX: Instead of calling startCaptchaTask, we reset the button
+                      stopCaptchaTimerAndReset(true); 
+
+                      if (dailyCaptchaCount <= 0) {
+                          showCustomAlert("Today's Captcha limit reached! 🚫");
+                      }
+                      
+                 } catch (error) {
+                     console.error("Captcha Reward/Ad failed:", error);
+                     // If Ad/DB fails after correct input, treat as failure (no reward) but ensure limit is deducted (if needed)
+                     // Since the input was technically correct, we simply reset and ask them to start again.
+                     stopCaptchaTimerAndReset(true);
+                     showCustomAlert("বিজ্ঞাপনটি লোড হয়নি বা দেখা হয়নি। আবার 'Start' বাটনে ক্লিক করে চেষ্টা করুন।");
+                 } finally {
+                    hideLoader();
+                 }
+                 
+            } else {
+                 // --- FAILURE / TIMEOUT: Deduct Limit (if 2 mistakes reached) and Reset Button (No Auto-Start) ---
+                 const message = isTimeout ? "Time Out! Try again. 😔" : "Incorrect Captcha! Try again. 😔";
+                 await handleFailureAndProceed(message);
+            }
+        }
+
+        // --- WITHDRAWAL & REFERRAL LOGIC (PLACEHOLDERS) ---
+        async function handleWithdrawal() { showCustomAlert("Withdrawal logic placeholder executed."); }
+        function loadWithdrawalHistory(uid) { 
+            const historyList = document.getElementById('withdrawal-history-list');
+            if(historyList) historyList.innerHTML = '<p class="text-gray-400 text-center">No history found.</p>';
+        }
+        function copyReferralCode() { 
+            const codeInput = document.getElementById('referral-code');
+            if (codeInput) {
+                codeInput.select();
+                document.execCommand('copy');
+                showCustomAlert("Referral Code copied to clipboard! 📋");
+            }
+        }
+
+
+        // ************************************************************
+        // *** 5.5 DOM CONTENT LOADED - ALL LISTENERS ATTACHED HERE ***
+        // ************************************************************
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+            
+            // --- A. Authentication Handlers ---
+            document.getElementById('show-signup').onclick = (e) => { e.preventDefault(); document.getElementById('login-view').classList.add('hidden'); document.getElementById('signup-view').classList.remove('hidden'); };
+            document.getElementById('show-login').onclick = (e) => { e.preventDefault(); document.getElementById('signup-view').classList.add('hidden'); document.getElementById('login-view').classList.remove('hidden'); };
+            
+            document.getElementById('login-btn').onclick = handleLogin;
+            document.getElementById('signup-btn').onclick = handleSignup;
+            document.getElementById('logout-btn').onclick = () => { auth.signOut().then(() => navigateTo('auth-section')); };
+            
+            // --- B. Navigation Handlers ---
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    navigateTo(e.currentTarget.getAttribute('data-page'));
+                });
+            });
+            
+            document.querySelectorAll('[data-page="tasks-page"]').forEach(el => {
+                el.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    navigateTo('tasks-page');
+                });
+            });
+
+            // --- C. Core Task Handlers ---
+            if (document.getElementById('checkin-btn')) document.getElementById('checkin-btn').onclick = handleCheckIn;
+            if (document.getElementById('watch-short-ad-btn')) document.getElementById('watch-short-ad-btn').onclick = handleShortAd;
+            if (document.getElementById('spin-btn')) document.getElementById('spin-btn').onclick = handleSpin;
+            if (document.getElementById('add-chak-btn')) document.getElementById('add-chak-btn').onclick = handleAddChak;
+            if (document.getElementById('luckyBoxButton')) document.getElementById('luckyBoxButton').onclick = handleLuckyBox;
+            if (document.getElementById('app-ad-btn')) document.getElementById('app-ad-btn').onclick = handleAppAd; 
+
+            // Quiz Task Handlers
+            if (document.getElementById('start-quiz-btn')) document.getElementById('start-quiz-btn').onclick = startQuizTask;
+            if (document.getElementById('quiz-submit-btn')) document.getElementById('quiz-submit-btn').onclick = submitQuiz; 
+            
+            // Captcha Task Handlers
+            if (document.getElementById('start-captcha-btn')) document.getElementById('start-captcha-btn').onclick = startCaptchaTask; 
+            
+            // 🟢 Captcha Input/Submit Handlers
+            const captchaInput = document.getElementById('captcha-input');
+            if (captchaInput) {
+                captchaInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault(); 
+                        document.getElementById('captcha-submit-btn').click(); 
+                    }
+                });
+            }
+            if (document.getElementById('captcha-submit-btn')) {
+                 document.getElementById('captcha-submit-btn').onclick = () => {
+                     // Ensure the button is only clickable if the interface is active
+                     const captchaWrapper = document.getElementById('captcha-interface-wrapper');
+                     if(captchaWrapper && !captchaWrapper.classList.contains('hidden')) {
+                          submitCaptcha(false); 
+                     }
+                 }; 
+            }
+            
+            // --- D. Withdrawal/Referral Handlers ---
+            if (document.getElementById('withdraw-btn')) document.getElementById('withdraw-btn').onclick = handleWithdrawal;
+            if (document.getElementById('copy-code-btn')) document.getElementById('copy-code-btn').onclick = copyReferralCode;
+
+            // --- E. Firebase Auth Check (Main App Initialization) ---
+            auth.onAuthStateChanged(user => {
+                showLoader();
+                if (user) {
+                    currentUser = user;
+                    updateUserData(user.uid);
+                    navigateTo('home-page'); 
+                    hideLoader(); 
+                } else {
+                    currentUser = null;
+                    navigateTo('auth-section'); 
+                    hideLoader(); 
+                }
+            });
+        });
+
+    </script>
+
+</body>
+</html>
